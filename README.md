@@ -36,7 +36,7 @@ The wheel can only see your games if Steam lets it. If loading fails, this is al
 - **Your own Steam API key (optional)** — the deluxe load: your *entire* library in one go, plus playtime filters (unplayed-only, or "barely touched"). Open the "Use your own Steam API key" box on the page for step-by-step instructions. Your key stays in your own browser and is only ever sent to Steam itself; it's only remembered on your device if you tick the box. (Steam won't let web pages read its API directly, so there's one quick copy-and-paste step — the page walks you through it.)
 - **Ban list** — ban any game you never want to see again. Search your library to ban games in advance.
 - **Reshuffle** — don't like the 8 games on the wheel? Draw a fresh batch.
-- **Viewer veto** — streaming? Viewers can veto the winning game (see below).
+- **Viewer veto** — not feeling the winner? Veto it and the wheel respins the rest of the batch. Vetoed games are only skipped for that round — they're not banned.
 - **Sound toggle** — an ominous spin sound, on or off, your choice is remembered.
 - **Install / View on Steam** — every game on the wheel, and the winner, has buttons to install it or open its Steam store page.
 - **History** — the wheel remembers your past picks and vetoes.
@@ -52,17 +52,6 @@ The API key is optional — the vanity-name load, manual import and demo library
 - **What a Steam API key can and can't do:** it identifies your account to Steam's public API, which reads public information such as owned games and playtime. Your profile and game details must be public for the wheel to read them — "public" means anyone visiting your profile can see your games and playtime. The key cannot log in as you, buy or trade, change settings, or reveal your password or payment details. The risk is smaller but real: anyone holding your key could query your public data and make API calls counting against your key, and abuse could get it revoked. You can revoke or regenerate it any time at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) — the old key stops working straight away.
 
 **Is it safe?** Used as described, yes: the key stays in your browser, only Steam ever receives it, and it can only read public data. Treat it like a credential anyway — never post it publicly — and skip it entirely if you'd rather not; the other loading options work fine.
-
-## For streamers: the Viewer Veto reward
-
-Let chat overrule the wheel with a channel-points reward:
-
-1. In your Twitch dashboard, create a channel-points reward called **Veto the Wheel**.
-2. Set the cost to **1,000 points** (or whatever suits your channel) and a **5-minute global cooldown** so chat can't veto every spin.
-3. The wheel page has copy buttons for the reward name and description to make this quick.
-4. When someone redeems it, type their name in the box on the winner card and press the big **Viewer veto** button. The game gets stamped VETOED, leaves the batch, and the wheel respins the rest. Vetoed games are only skipped for that round — they're not banned.
-
-The wheel can't hear Twitch by itself, so use your usual reward alert (for example ActionBot) to know when someone redeems, then press the button.
 
 ## Troubleshooting
 

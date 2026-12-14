@@ -66,7 +66,6 @@
       }
       .tag-yellow { background: var(--yellow); color: var(--ink); }
       .tag-red { background: var(--red); color: var(--paper); }
-      .tag-purple { background: var(--purple); color: #fff; }
 
       /* --- Steam name entry --- */
       .entry { max-width: 46rem; margin: 0 auto 1.5rem; }
@@ -268,15 +267,15 @@
       .chips li.hot { background: var(--yellow); }
       .actions { display: grid; gap: .65rem; margin-top: 1.25rem; }
       .actions .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-      .reward-box { background: var(--purple); border: 2px solid var(--ink); border-radius: .8rem; padding: .85rem; box-shadow: 0 4px 0 var(--ink); }
-      .reward-box .kicker { font-family: var(--display); font-size: .875rem; font-weight: 800; letter-spacing: .12em; color: #fff; margin: 0; }
-      .reward-box label { display: block; margin-top: .6rem; font-size: 14px; font-weight: 600; color: #fff; }
-      .reward-box input {
+      .veto-box { background: var(--purple); border: 2px solid var(--ink); border-radius: .8rem; padding: .85rem; box-shadow: 0 4px 0 var(--ink); }
+      .veto-box .kicker { font-family: var(--display); font-size: .875rem; font-weight: 800; letter-spacing: .12em; color: #fff; margin: 0; }
+      .veto-box label { display: block; margin-top: .6rem; font-size: 14px; font-weight: 600; color: #fff; }
+      .veto-box input {
         width: 100%; margin-top: .3rem; padding: .55rem .7rem; font-size: 15px; font-weight: 500;
         border: 2px solid var(--ink); border-radius: .55rem; background: #fff; color: var(--ink); outline: none;
       }
-      .reward-box .btn { margin-top: .7rem; font-size: 1.25rem; padding: .85rem 1rem; }
-      .reward-box .note { margin: .6rem 0 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.92); }
+      .veto-box .btn { margin-top: .7rem; font-size: 1.25rem; padding: .85rem 1rem; }
+      .veto-box .note { margin: .6rem 0 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.92); }
       .empty-result { text-align: center; padding: 1.5rem 0; }
       .empty-result .big { font-family: var(--display); font-size: 1.5rem; font-weight: 800; margin: 0; }
       .empty-result p { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 20rem; margin: .6rem auto 0; }
@@ -296,15 +295,7 @@
       .mini-sky { background: var(--sky); color: var(--paper); }
       .mini-dark { background: var(--ink); color: var(--cream); }
 
-      /* --- Setup / history / bans --- */
-      .setup { margin-top: 1.5rem; }
-      .setup p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0; }
-      .setup dl { margin: 1rem 0 0; display: grid; gap: .9rem; }
-      .setup dt { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-      .setup dd { margin: .15rem 0 0; font-weight: 600; }
-      .setup .reward-name { font-family: var(--display); font-size: 1.2rem; font-weight: 800; }
-      .setup .paste { background: #fff; border-radius: .55rem; padding: .6rem .75rem; font-size: 14px; font-weight: 500; line-height: 1.55; }
-      .setup .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+      /* --- history / bans --- */
 
       .below { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
       @media (min-width: 1024px) { .below { grid-template-columns: 1fr 1fr; align-items: start; } }
@@ -547,41 +538,6 @@
             <h2 class="tag tag-red">THE WHEEL DECIDES</h2>
             <div id="result-body"></div>
           </div>
-
-          <section class="card setup" aria-label="Stream reward setup">
-            <h2 class="tag tag-purple">STREAM REWARD SETUP</h2>
-            <p>
-              Streaming this? Create a Twitch channel-points reward (Creator Dashboard &rarr;
-              Viewer Rewards &rarr; Channel Points), or trigger it from your bot. The wheel
-              can&rsquo;t hear Twitch itself, so when a viewer redeems it, type their name on the
-              winner card and hit <strong>Viewer veto</strong>.
-            </p>
-            <dl>
-              <div class="row">
-                <div>
-                  <dt>Reward name</dt>
-                  <dd class="reward-name">Veto the Wheel</dd>
-                </div>
-                <button class="btn" type="button" data-copy="Veto the Wheel" aria-label="Copy reward name">Copy</button>
-              </div>
-              <div>
-                <dt>Suggested cost</dt>
-                <dd>1,000 channel points</dd>
-              </div>
-              <div>
-                <dt>Suggested cooldown</dt>
-                <dd>5 minutes (global) &mdash; lets the respin land before chat can veto again</dd>
-              </div>
-              <div>
-                <dt>Description to paste</dt>
-                <dd class="paste">Veto the game the wheel just landed on. Fluffy removes it and respins the remaining games &mdash; it&rsquo;s skipped for this batch only, not banned.</dd>
-                <button class="btn" type="button" style="margin-top:.6rem"
-                        data-copy="Veto the game the wheel just landed on. Fluffy removes it and respins the remaining games — it's skipped for this batch only, not banned."
-                        aria-label="Copy reward description">Copy description</button>
-              </div>
-            </dl>
-            <p class="sr-only" id="copy-live" aria-live="polite"></p>
-          </section>
         </section>
 
         <!-- Filters -->
@@ -2032,7 +1988,7 @@
             (state.spinning ? "The wheel is spinning…" : loaded ? "Ready when you are, villain" : "No games loaded yet") +
             "</p><p>" +
             (loaded
-              ? "Set your filters to rule things out, then hit SPIN. Chat can viewer-veto a result with channel points; bans stick around between visits."
+              ? "Set your filters to rule things out, then hit SPIN. A viewer veto can skip a result; bans stick around between visits."
               : "Load your library from Steam with your vanity name above — mixing VR-only, VR-supported and flat games as you like — then give the wheel a spin.") +
             "</p></div>";
           $("drawn-from").textContent = state.spinning && state.poolSize
@@ -2070,9 +2026,9 @@
             '<h3 class="winner-name">' + esc(w.name) + "</h3>" +
             '<ul class="chips">' + chips + "</ul>" +
             '<div class="actions">' +
-              '<div class="reward-box">' +
-                '<p class="kicker">STREAM REWARD · CHANNEL POINTS</p>' +
-                '<label for="viewer-name">Viewer who redeemed it (optional)</label>' +
+              '<div class="veto-box">' +
+                '<p class="kicker">VIEWER VETO</p>' +
+                '<label for="viewer-name">Viewer who called it (optional)</label>' +
                 '<input id="viewer-name" type="text" placeholder="e.g. Shay" maxlength="60" autocomplete="off" />' +
                 '<button class="btn btn-yellow btn-block" type="button" data-action="viewer-veto">Viewer veto — skip this game</button>' +
                 '<p class="note">Removes this game from the batch and respins the rest. Skipped for this batch only — not banned.</p>' +
@@ -2102,7 +2058,7 @@
               (v.viewerName ? "by <strong>" + esc(v.viewerName) + "</strong>" : "by a viewer") +
               " — skipped for this batch only, not banned.</p>" +
             '<form class="credit-form" id="credit-form">' +
-              '<label class="sr-only" for="veto-credit">Viewer who redeemed the veto</label>' +
+              '<label class="sr-only" for="veto-credit">Viewer who called the veto</label>' +
               '<input id="veto-credit" type="text" maxlength="60" placeholder="Viewer name (optional)" value="' + esc(v.viewerName || "") + '" autocomplete="off" />' +
               '<button class="btn btn-dark" type="submit" style="flex:none">' + (v.viewerName ? "Update credit" : "Add credit") + "</button>" +
             "</form>" +
@@ -2386,25 +2342,6 @@
         renderHistory();
         updatePoolCount();
         say("History wiped. The legend begins again, villain.");
-      });
-
-      document.querySelectorAll("[data-copy]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var text = btn.getAttribute("data-copy");
-          var done = function () {
-            var old = btn.textContent;
-            btn.textContent = "Copied!";
-            $("copy-live").textContent = "Copied to clipboard";
-            setTimeout(function () { btn.textContent = old; }, 2500);
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () {
-              showError("Copy didn't work here — select the text and copy it manually.");
-            });
-          } else {
-            showError("Copy didn't work here — select the text and copy it manually.");
-          }
-        });
       });
 
       /* ---------- init ---------- */
