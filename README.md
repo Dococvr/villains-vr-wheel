@@ -31,8 +31,9 @@ The wheel can only see your games if Steam lets it. If loading fails, this is al
 
 ## Things you can do on the wheel
 
-- **Filters** — rule games out before you spin: VR-only or VR-supported, genre, tag, free or paid, release era, never picked before, or skip games picked recently.
-- **🥞 Pancake mode** — headset off: include flat (non-VR) games too, so the wheel draws from your whole Steam library. Switch it on in the Library options before loading, or after — it tops the hat up with flat games automatically.
+- **Filters** — rule games out before you spin: genre, tag, free or paid, release era, never picked before, or skip games picked recently.
+- **Mix & match categories** — three toggles decide what's in the hat: **VR only** (needs a headset), **VR supported** (flat games with a VR mode), and **Flat (pancake)**. Turn on any combination — even all three for your whole library. Each toggle shows how many of your games it covers. At least one always stays on.
+- **Your own Steam API key (optional)** — the deluxe load: your *entire* library in one go, plus playtime filters (unplayed-only, or "barely touched"). Open the "Use your own Steam API key" box on the page for step-by-step instructions. Your key stays in your own browser and is only ever sent to Steam itself; it's only remembered on your device if you tick the box. (Steam won't let web pages read its API directly, so there's one quick copy-and-paste step — the page walks you through it.)
 - **Ban list** — ban any game you never want to see again. Search your library to ban games in advance.
 - **Reshuffle** — don't like the 8 games on the wheel? Draw a fresh batch.
 - **Viewer veto** — streaming? Viewers can veto the winning game (see below).
@@ -40,7 +41,7 @@ The wheel can only see your games if Steam lets it. If loading fails, this is al
 - **Install / View on Steam** — every game on the wheel, and the winner, has buttons to install it or open its Steam store page.
 - **History** — the wheel remembers your past picks and vetoes.
 
-Your bans, history and settings are saved in your own browser on your own device. Nothing is uploaded anywhere, and nobody else can see them.
+Your bans, history and settings are saved in your own browser on your own device. Nothing is uploaded anywhere, and nobody else can see them. If you use the API-key load and tick "Remember my key", the key is saved in your browser on that device only — use the "Forget my key" button to remove it.
 
 ## For streamers: the Viewer Veto reward
 
