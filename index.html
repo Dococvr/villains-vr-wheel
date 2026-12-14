@@ -413,11 +413,49 @@
             needs no key; this is the deluxe route.
           </p>
           <div class="privacy">
-            <p><strong>Your key stays yours.</strong> It is used only in this browser tab and is
-            never sent anywhere except Steam itself (<code>api.steampowered.com</code>) &mdash;
-            there is no server behind this page to send it to. It is only remembered on this
-            device if you tick the box below, and you can forget it again with one tap.
-            Never share your key, or a link containing it, with anyone.</p>
+            <p><strong>Is it safe? The short version:</strong> your key never goes to Dr Oculus,
+            Fluffy, or anyone running this page &mdash; there is no server or database behind
+            the wheel collecting it. It stays in your own browser and is only ever sent to
+            Steam itself. A Steam API key can <em>read</em> public information about your
+            account; it cannot log in as you, buy or trade anything, change your settings,
+            or see your password or payment details. It is still a credential with your name
+            on it, though, so treat it like one: never post it publicly. And if you&rsquo;d
+            rather not use a key at all, the vanity-name load at the top, the manual import,
+            and the demo library all work without one.</p>
+            <p style="margin-top:.6rem"><strong>Where your key goes.</strong> When you tap
+            &ldquo;Load with my API key&rdquo;, this page asks Steam
+            (<code>api.steampowered.com</code>) directly from your browser. Steam doesn&rsquo;t
+            let web pages read the answer, which is why Step 3 has you open your personal
+            Steam link and paste the reply back &mdash; that link goes from your browser to
+            Steam and nowhere else. No middleman or proxy ever sees your key. Two honest
+            warnings: that personal link contains your key, so don&rsquo;t share it or
+            screenshot it; and because you open it in your browser, it will sit in your
+            browser history like any other page you visit. Sorting your games into VR and
+            flat uses the same public list service as the normal load
+            (<code>steam.cma.dk</code>) &mdash; it gets your vanity name, never your key.</p>
+            <p style="margin-top:.6rem"><strong>What is stored, and who stores it.</strong>
+            Only your own browser, on your own device. By default your key is
+            <strong>not</strong> saved at all &mdash; close the page and it&rsquo;s forgotten.
+            If you tick &ldquo;Remember my key on this device&rdquo;, your browser keeps it
+            until you tap <strong>Forget my key</strong> below or clear this site&rsquo;s data
+            in your browser settings. Your ban list, wheel history and toggle choices are
+            also kept in your browser so they survive between visits; your game library
+            itself is not stored. This page is a single static file (hosted on GitHub
+            Pages) with nothing behind it to receive or keep your key or library &mdash;
+            the site owner never sees either.</p>
+            <p style="margin-top:.6rem"><strong>What a Steam API key can and can&rsquo;t do.</strong>
+            It identifies your account to Steam&rsquo;s public API, which can read things like
+            your owned games and playtime &mdash; the same information anyone can see when
+            your profile and game details are set to public (which they need to be for the
+            wheel to read your library either way; &ldquo;public&rdquo; means anyone who
+            visits your profile can see your games and playtime). The key cannot log in,
+            spend money, trade items, change settings, or reveal your password or payment
+            details. The risk is smaller but real: anyone who got hold of your key could
+            look up your public data and make API calls that count against your key, and
+            abuse could get the key revoked by Steam. If you ever think it has leaked, you
+            can revoke or regenerate it any time at
+            <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noreferrer">steamcommunity.com/dev/apikey</a>
+            &mdash; the old key stops working straight away.</p>
           </div>
           <p style="margin:.8rem 0 0"><strong>Step 1 &mdash; get a free key (one minute):</strong></p>
           <ol>
