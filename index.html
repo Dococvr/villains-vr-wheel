@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>The Villain's VR Wheel — spin your own Steam VR library</title>
-    <meta name="description" content="Fluffy spins the wheel, chat watches, and you play whatever it lands on — drawn from your own Steam VR library. By Dr Oculus VR." />
+    <title>The Villain's VR Wheel — spin your own Steam library, VR or pancake</title>
+    <meta name="description" content="Fluffy spins the wheel, chat watches, and you play whatever it lands on — drawn from your own Steam VR library, or flip on Pancake mode for your flat games too. By Dr Oculus VR." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -156,12 +156,14 @@
       }
       .field select:focus, .field input:focus { outline: 3px solid var(--sky); outline-offset: 1px; }
       .field .note { margin: .35rem 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
-      .toggle { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 2px solid var(--ink); border-radius: .55rem; box-shadow: 0 3px 0 var(--ink); }
+      .toggle { display: grid; grid-template-columns: 1fr 1fr 1fr; overflow: hidden; border: 2px solid var(--ink); border-radius: .55rem; box-shadow: 0 3px 0 var(--ink); }
       .toggle button {
-        border: none; padding: .55rem .5rem; background: #fff; color: var(--ink);
-        font-family: var(--display); font-weight: 700; font-size: 1rem;
+        border: none; padding: .55rem .25rem; background: #fff; color: var(--ink);
+        font-family: var(--display); font-weight: 700; font-size: .98rem;
       }
+      .toggle button + button { border-left: 2px solid var(--ink); }
       .toggle button[aria-pressed="true"] { background: var(--red); color: var(--paper); }
+      .toggle button#pancake-btn[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
       .check { display: flex; align-items: center; gap: .7rem; font-size: 15px; font-weight: 500; cursor: pointer; padding: .3rem 0; }
       .check input { width: 1.3rem; height: 1.3rem; accent-color: var(--red); flex: none; }
       .pool-count {
@@ -322,7 +324,9 @@
         <h1>The Villain&rsquo;s VR Wheel</h1>
         <p class="tagline">
           Fluffy spins, chat watches, and you play whatever it lands on &mdash;
-          drawn from <strong>your own</strong> Steam VR library. Load it up and cause some chaos.
+          drawn from <strong>your own</strong> Steam VR library. Or flip on
+          <strong>Pancake mode</strong> and your flat games go in the hat too.
+          Load it up and cause some chaos.
         </p>
       </header>
 
@@ -365,16 +369,19 @@
             and takes about a minute:
           </p>
           <ol>
-            <li>Type your vanity name above, then open your VR-only list (50 games at a time, in a new tab).</li>
+            <li>Type your vanity name above, then open one of your lists (50 games at a time, in a new tab):
+              VR-only, VR-supported, or your whole library for Pancake mode.</li>
             <li>Select all and copy everything on that page &mdash; or save it to Files.</li>
-            <li>Come back here, paste it in the box (or choose the saved file), and tap
-              <strong>Add as VR-only games</strong>.</li>
-            <li>Repeat with the VR-supported list if you want flat games with a VR mode too.
-              Repeating either list adds more of your games &mdash; duplicates are ignored.</li>
+            <li>Come back here, paste it in the box (or choose the saved file), and tap the
+              <strong>Add</strong> button that matches the list you copied.</li>
+            <li>Repeat with the other lists to fill the hat further &mdash; the whole-library
+              list is the one that brings in your flat games for Pancake mode.
+              Repeating a list adds more of your games; duplicates are ignored.</li>
           </ol>
           <div class="import-links">
             <a class="btn btn-sky" id="import-link-only" href="#" target="_blank" rel="noreferrer">Open my VR-only list</a>
             <a class="btn" id="import-link-sup" href="#" target="_blank" rel="noreferrer">Open my VR-supported list</a>
+            <a class="btn btn-yellow" id="import-link-all" href="#" target="_blank" rel="noreferrer">Open my whole library (pancake)</a>
           </div>
           <label class="sr-only" for="import-text">Paste your copied library list</label>
           <textarea id="import-text" rows="4" placeholder="Paste the copied list here&hellip;" autocomplete="off" spellcheck="false"></textarea>
@@ -383,6 +390,7 @@
           <div class="import-actions">
             <button class="btn btn-red" id="import-only-btn" type="button">Add as VR-only games</button>
             <button class="btn" id="import-sup-btn" type="button">Add as VR-supported games</button>
+            <button class="btn btn-yellow" id="import-all-btn" type="button">Add whole library (pancake)</button>
           </div>
           <p class="import-status" id="import-status" aria-live="polite"></p>
         </details>
@@ -411,7 +419,7 @@
           </div>
           <div class="card fluffy-says">
             <p class="who">FLUFFY SAYS</p>
-            <p class="line" id="fluffy-line" aria-live="polite">Evening, villain. Pop your Steam vanity name in above and I&rsquo;ll load your VR library onto the wheel.</p>
+            <p class="line" id="fluffy-line" aria-live="polite">Evening, villain. Pop your Steam vanity name in above and I&rsquo;ll load your VR library onto the wheel &mdash; or flip on Pancake mode below and your flat games join the chaos.</p>
           </div>
           <p class="drawn-from" id="drawn-from"></p>
         </section>
@@ -469,8 +477,9 @@
             <div class="toggle" role="group" aria-labelledby="vr-mode-label">
               <button type="button" id="vr-only-btn" aria-pressed="true">VR only</button>
               <button type="button" id="vr-any-btn" aria-pressed="false">VR any</button>
+              <button type="button" id="pancake-btn" aria-pressed="false">Pancake</button>
             </div>
-            <p class="note">VR any also includes flat games with a VR mode.</p>
+            <p class="note" id="mode-note">Only games that need a headset go in the hat.</p>
           </div>
 
           <div class="field">
@@ -547,7 +556,7 @@
           <h2 class="plain">Banished games</h2>
           <p class="intro">These never come up on the wheel. Search your loaded library to ban one before it ever gets the chance.</p>
           <div class="field" style="margin-bottom:0">
-            <label for="ban-search">Search your VR library</label>
+            <label for="ban-search">Search your loaded library</label>
             <input id="ban-search" type="search" placeholder="Load your library first" disabled autocomplete="off" />
           </div>
           <div id="ban-search-results"></div>
@@ -589,7 +598,10 @@
       var state = {
         username: null,
         pool: new Map(),          // appid -> game
-        complete: { vrOnly: false, vrSupported: false },
+        complete: { vrOnly: false, vrSupported: false, all: false },
+        isDemo: false,            // baked-in Dr Oculus snapshot (VR games only)
+        directLoaded: false,      // pool came from a direct fetch, not import/demo
+        pancakeSampled: false,    // whole library (flat included) has been sampled
         partialLoad: false,
         loading: false,
         spinning: false,
@@ -1015,12 +1027,37 @@
       }
 
       function counts() {
-        var vrOnly = 0, vrAny = 0;
+        var vrOnly = 0, vrAny = 0, flat = 0;
         state.pool.forEach(function (g) {
           if (g.vrOnly) vrOnly++;
           if (g.vrOnly || g.vrSupported) vrAny++;
+          else flat++;
         });
-        return { vrOnly: vrOnly, vrAny: vrAny };
+        return { vrOnly: vrOnly, vrAny: vrAny, flat: flat, total: state.pool.size };
+      }
+
+      /* ---------- library mode: VR only / VR any / Pancake ---------- */
+      function currentMode() {
+        if ($("pancake-btn").getAttribute("aria-pressed") === "true") return "pancake";
+        if ($("vr-any-btn").getAttribute("aria-pressed") === "true") return "vr_any";
+        return "vr_only";
+      }
+      function loadBtnLabel() {
+        return currentMode() === "pancake" ? "Load my library (pancake)" : "Load my VR library";
+      }
+      function updateModeNote() {
+        var note = $("mode-note");
+        if (!note) return;
+        var mode = currentMode();
+        if (mode === "pancake" && state.isDemo && state.pool.size > 0) {
+          note.textContent = "Pancake mode is on, but this demo snapshot is VR games only — load your own library above to unlock your flat games.";
+        } else if (mode === "pancake") {
+          note.textContent = "Pancake mode: headset off — your whole library goes in the hat, flat games and all.";
+        } else if (mode === "vr_any") {
+          note.textContent = "VR any also includes flat games with a VR mode.";
+        } else {
+          note.textContent = "Only games that need a headset go in the hat.";
+        }
       }
 
       function setLoadStatus(text, pct) {
@@ -1034,22 +1071,31 @@
       // The API hands back random 100-game batches, so a big library is
       // sampled until batches stop surfacing new games. Small libraries
       // come back in one batch each and are complete straight away.
+      // category null means no category filter at all: the visitor's
+      // whole library, flat games included — that's Pancake mode. Those
+      // rows carry no VR flag, so mergeGames keeps any flag a game
+      // already earned from the VR category batches.
       function sampleCategory(category, maxBatches, label, doneBatches, totalBatches) {
         var stale = 0, batch = 0;
         function step() {
           if (batch >= maxBatches) return Promise.resolve();
-          return fetchBatch({ category: String(category) }).then(function (rows) {
+          var params = category === null ? {} : { category: String(category) };
+          return fetchBatch(params).then(function (rows) {
             var fresh = mergeGames(rows, category === CAT_VR_ONLY, category === CAT_VR_SUPPORTED);
             batch++;
             var c = counts();
             setLoadStatus(
-              "Fetching " + label + " for " + state.username + "… " + c.vrAny + " VR games found so far.",
+              "Fetching " + label + " for " + state.username + "… " +
+                (category === null
+                  ? c.total + " games in the hat so far, flat included."
+                  : c.vrAny + " VR games found so far."),
               ((doneBatches + batch) / totalBatches) * 100
             );
             updateLibraryUI();
             if (rows.length < 100) {
               if (category === CAT_VR_ONLY) state.complete.vrOnly = true;
-              else state.complete.vrSupported = true;
+              else if (category === CAT_VR_SUPPORTED) state.complete.vrSupported = true;
+              else state.complete.all = true;
               return;
             }
             stale = fresh <= 2 ? stale + 1 : 0;
@@ -1076,7 +1122,10 @@
         state.username = username;
         if (switching || force) {
           state.pool = new Map();
-          state.complete = { vrOnly: false, vrSupported: false };
+          state.complete = { vrOnly: false, vrSupported: false, all: false };
+          state.isDemo = false;
+          state.directLoaded = false;
+          state.pancakeSampled = false;
           state.segments = null; state.revealed = false; state.lastVeto = null;
           loadStored(username);
           renderWheel(); renderResult(); renderVetoBanner(); renderHistory(); renderBans();
@@ -1085,36 +1134,76 @@
         return switching;
       }
 
-      function loadLibrary(username, more) {
+      // action: "load" (fresh pool), "more" (dig deeper, same mode), or
+      // "pancake" (top up an already-loaded VR pool with flat games).
+      // Pancake loads sample the whole library in the same random
+      // 100-game batches as the VR categories, on top of smaller VR
+      // batches so VR games keep their flags for the other modes.
+      function loadLibrary(username, action) {
         if (state.loading) return Promise.resolve();
+        if (action === true) action = "more";
+        if (!action) action = "load";
+        var mode = currentMode();
         state.loading = true;
         state.partialLoad = false;
         showError(null);
-        beginLibrary(username, !more);
+        beginLibrary(username, action === "load");
         $("load-btn").disabled = true;
         $("load-btn").textContent = "Loading…";
         $("refresh-btn").disabled = true;
         $("more-btn").disabled = true;
         updateSpinEnabled();
-        say(more
-          ? "Digging deeper into " + username + "'s library, villain…"
-          : "Fetching " + username + "'s VR games from Steam. One moment, villain…");
-        setLoadStatus("Fetching VR-only games for " + username + "…", 6);
+        say(action === "pancake"
+          ? "Pancake mode! Fetching " + username + "'s flat games to join the VR ones, villain…"
+          : action === "more"
+            ? "Digging deeper into " + username + "'s library, villain…"
+            : mode === "pancake"
+              ? "Fetching " + username + "'s whole library from Steam — flat games and all. One moment, villain…"
+              : "Fetching " + username + "'s VR games from Steam. One moment, villain…");
 
-        var maxOnly = more ? 6 : 5, maxSup = more ? 4 : 4;
-        return sampleCategory(CAT_VR_ONLY, maxOnly, "VR-only games", 0, maxOnly + maxSup)
-          .then(function () {
-            return sampleCategory(CAT_VR_SUPPORTED, maxSup, "VR-supported games", maxOnly, maxOnly + maxSup);
-          })
+        var plan;
+        if (action === "pancake" || (action === "more" && mode === "pancake")) {
+          plan = [[null, 7, "the whole library (pancake mode)"]];
+        } else if (action === "more") {
+          plan = [[CAT_VR_ONLY, 6, "VR-only games"], [CAT_VR_SUPPORTED, 4, "VR-supported games"]];
+        } else if (mode === "pancake") {
+          plan = [[CAT_VR_ONLY, 3, "VR-only games"], [CAT_VR_SUPPORTED, 2, "VR-supported games"],
+                  [null, 7, "the whole library (pancake mode)"]];
+        } else {
+          plan = [[CAT_VR_ONLY, 5, "VR-only games"], [CAT_VR_SUPPORTED, 4, "VR-supported games"]];
+        }
+        var totalBatches = plan.reduce(function (sum, step) { return sum + step[1]; }, 0);
+        var includesWholeLibrary = plan.some(function (step) { return step[0] === null; });
+        setLoadStatus("Fetching " + plan[0][2] + " for " + username + "…", 6);
+
+        var doneBatches = 0;
+        var chain = Promise.resolve();
+        plan.forEach(function (step) {
+          chain = chain.then(function () {
+            var offset = doneBatches;
+            doneBatches += step[1];
+            return sampleCategory(step[0], step[1], step[2], offset, totalBatches);
+          });
+        });
+        return chain
           .then(function () {
             var c = counts();
             setLoadStatus(null);
-            if (c.vrAny === 0) {
-              showError("No VR games came back for “" + username + "”. Either that vanity name isn't right, the profile or game details aren't public, or there's no VR in that library yet. Check the public-profile steps above and try again.");
+            var empty = mode === "pancake" || action === "pancake" ? c.total === 0 : c.vrAny === 0;
+            if (empty) {
+              showError(mode === "pancake"
+                ? "No games came back for “" + username + "”. Either that vanity name isn't right, or the profile or game details aren't public. Check the public-profile steps above and try again."
+                : "No VR games came back for “" + username + "”. Either that vanity name isn't right, the profile or game details aren't public, or there's no VR in that library yet. Check the public-profile steps above and try again.");
               say("Hmm, the hat came back empty. Check that vanity name and your Steam privacy settings, villain.");
             } else {
+              state.directLoaded = true;
+              state.isDemo = false;
+              if (includesWholeLibrary) state.pancakeSampled = true;
               saveStored();
-              say("Loaded! " + c.vrOnly + " VR-only and " + c.vrAny + " VR-any games in the hat for " + username + "." +
+              say((mode === "pancake" || action === "pancake"
+                ? "Loaded! " + c.total + " games in the hat for " + username + " — " +
+                  c.flat + " flat, " + c.vrAny + " VR-any (" + c.vrOnly + " VR-only). Pancake mode is go."
+                : "Loaded! " + c.vrOnly + " VR-only and " + c.vrAny + " VR-any games in the hat for " + username + ".") +
                 (state.partialLoad
                   ? " A batch or two didn't come through, so the hat may be missing a few — “Find more of my games” tops it up."
                   : " Shall we cause some chaos?"));
@@ -1123,11 +1212,13 @@
           .catch(function (e) {
             setLoadStatus(null);
             var c = counts();
-            if (c.vrAny > 0 && !(e && e.status === 422)) {
+            if (c.total > 0 && !(e && e.status === 422)) {
               // Some games arrived before the failure: spin with those
               // rather than reporting a failed load.
+              state.directLoaded = true;
+              if (includesWholeLibrary) state.pancakeSampled = true;
               saveStored();
-              say("Loaded " + c.vrAny + " VR games for " + username + ", though the lookup stumbled partway. “Find more of my games” tops the hat up.");
+              say("Loaded " + c.total + " games for " + username + ", though the lookup stumbled partway. “Find more of my games” tops the hat up.");
             } else if (e && e.status === 422) {
               showError("Steam couldn't find a public library for “" + username + "”. Check it's your vanity name (steamcommunity.com/id/" + username + " should open your profile) and that your profile and game details are set to public — the steps are in the box above.");
               say("That name didn't open any library doors, villain. Vanity name, public profile, public game details — then we spin.");
@@ -1137,7 +1228,7 @@
               state.loading = false;
               loadDoctorSnapshot(true);
             } else {
-              showError("The direct library lookup was blocked in this browser — that happens in some in-app browsers, and retrying won't fix it. Import your library manually in the box above (about a minute), or try Dr Oculus's library to spin straight away.");
+              showError("The direct library lookup was blocked in this browser — that happens in some in-app browsers, and retrying won't fix it. Import your library manually in the box above (about a minute; the whole-library list is the pancake one), or try Dr Oculus's library to spin straight away.");
               say("This browser won't let me fetch that library directly, villain. The manual import box above will get your games in.");
               openImportBox();
             }
@@ -1145,9 +1236,15 @@
           .then(function () {
             state.loading = false;
             $("load-btn").disabled = false;
-            $("load-btn").textContent = "Load my VR library";
+            $("load-btn").textContent = loadBtnLabel();
             updateLibraryUI();
             updateSpinEnabled();
+            // Pancake was flipped on mid-load: top the hat up with flat
+            // games now the VR load has landed.
+            if (action !== "pancake" && currentMode() === "pancake" && !state.pancakeSampled &&
+                state.directLoaded && !state.isDemo && state.pool.size > 0) {
+              loadLibrary(username, "pancake");
+            }
           });
       }
 
@@ -1174,7 +1271,10 @@
             vrOnly: !!r[5], vrSupported: !!r[6]
           });
         });
-        state.complete = { vrOnly: true, vrSupported: true };
+        state.complete = { vrOnly: true, vrSupported: true, all: false };
+        state.isDemo = true;
+        state.directLoaded = false;
+        state.pancakeSampled = false;
         state.partialLoad = false;
         showError(null);
         saveStored();
@@ -1186,18 +1286,23 @@
           ? "The direct lookup was blocked in this browser, so I've loaded my snapshot instead. "
           : "Loaded! ") +
           c.vrOnly + " VR-only and " + c.vrAny + " VR-any games from Dr Oculus's library " +
-          "(snapshot, 14 Dec 2026). Shall we cause some chaos?");
+          "(snapshot, 14 Dec 2026)." +
+          (currentMode() === "pancake"
+            ? " Plainly, villain: this demo snapshot is VR games only, so Pancake mode has no flat games to add here — load your own library above and it unlocks your flat games too."
+            : " Shall we cause some chaos?"));
       }
 
       function importUrl(category) {
         var parsed = parseVanity($("vanity").value);
         if (!parsed.name) return "#";
         return CMA_BASE + "/apps?per_page=50&username=" +
-          encodeURIComponent(parsed.name) + "&category=" + category;
+          encodeURIComponent(parsed.name) +
+          (category === null ? "" : "&category=" + category);
       }
       function updateImportLinks() {
         $("import-link-only").href = importUrl(CAT_VR_ONLY);
         $("import-link-sup").href = importUrl(CAT_VR_SUPPORTED);
+        $("import-link-all").href = importUrl(null);
       }
       function openImportBox() {
         updateImportLinks();
@@ -1233,6 +1338,8 @@
         }
         beginLibrary(parsed.name, false);
         var fresh = mergeGames(rows, kind === "only", kind === "sup");
+        state.isDemo = false;
+        if (kind === "all") state.pancakeSampled = true;
         state.partialLoad = false;
         showError(null);
         saveStored();
@@ -1241,17 +1348,18 @@
         renderResult();
         $("import-text").value = "";
         var c = counts();
-        importStatus("Added " + fresh + " new " + (kind === "only" ? "VR-only" : "VR-supported") +
-          " games — " + c.vrAny + " VR games in the hat for " + parsed.name +
-          ". Repeat a list to add more, or hit SPIN.");
-        say("Imported! " + c.vrOnly + " VR-only and " + c.vrAny + " VR-any games in the hat for " +
-          parsed.name + ". Shall we cause some chaos?");
+        importStatus("Added " + fresh + " new " +
+          (kind === "only" ? "VR-only" : kind === "sup" ? "VR-supported" : "whole-library (flat included)") +
+          " games — " + c.total + " games in the hat for " + parsed.name +
+          " (" + c.flat + " flat). Repeat a list to add more, or hit SPIN.");
+        say("Imported! " + c.total + " games in the hat for " + parsed.name + " — " +
+          c.vrOnly + " VR-only, " + c.vrAny + " VR-any, " + c.flat + " flat. Shall we cause some chaos?");
       }
 
       /* ---------- filters + pool ---------- */
       function readFilters() {
         return {
-          vrMode: $("vr-any-btn").getAttribute("aria-pressed") === "true" ? "vr_any" : "vr_only",
+          vrMode: currentMode(),
           genreId: $("genre").value ? Number($("genre").value) : null,
           tagId: $("tag").value ? Number($("tag").value) : null,
           price: $("price").value,
@@ -1263,6 +1371,7 @@
       function passes(g, f) {
         if (f.vrMode === "vr_only" && !g.vrOnly) return false;
         if (f.vrMode === "vr_any" && !g.vrOnly && !g.vrSupported) return false;
+        // pancake: no VR restriction — flat games are in the hat too.
         if (state.bans.some(function (b) { return b.appid === g.appid; })) return false;
         if (f.price === "paid" && g.free) return false;
         if (f.price === "free" && !g.free) return false;
@@ -1297,14 +1406,20 @@
         var c = counts();
         var loaded = !!state.username && state.pool.size > 0;
         $("refresh-btn").disabled = !loaded || state.loading;
-        $("refresh-btn").textContent = loaded ? "Refresh library" : "Refresh library";
-        var canMore = loaded && !(state.complete.vrOnly && state.complete.vrSupported);
+        var completeForMode = state.complete.vrOnly && state.complete.vrSupported &&
+          (currentMode() !== "pancake" || state.complete.all);
+        var canMore = loaded && !state.isDemo && !completeForMode;
         $("more-btn").style.display = canMore ? "" : "none";
         $("more-btn").disabled = state.loading;
         $("library-counts").textContent = loaded
-          ? c.vrOnly + " VR-only · " + c.vrAny + " VR-any games found in " + state.username + "'s library" +
-            (canMore ? ". Big library — “Find more” digs for the rest." : ".")
+          ? c.vrOnly + " VR-only · " + c.vrAny + " VR-any" +
+            (c.flat > 0 ? " · " + c.total + " total incl. " + c.flat + " flat" : "") +
+            " games found in " + state.username + "'s library" +
+            (state.isDemo && currentMode() === "pancake"
+              ? ". Demo snapshot — VR games only; load your own library for pancake flat games."
+              : canMore ? ". Big library — “Find more” digs for the rest." : ".")
           : "";
+        updateModeNote();
         var search = $("ban-search");
         search.disabled = !loaded;
         search.placeholder = loaded ? "e.g. Job Simulator" : "Load your library first";
@@ -1410,16 +1525,24 @@
         if (state.loading || state.spinning || state.vetoing || !state.username) return Promise.resolve();
         showError(null);
         var f = readFilters();
+        if (state.isDemo && f.vrMode === "pancake" && (f.genreId !== null || f.tagId !== null)) {
+          showError("Genre/tag draws fetch live from Steam, and this demo snapshot is VR games only. Clear the genre and tag filters to spin the demo, or load your own library to unlock pancake flat games.");
+          say("That draw needs a real library, villain. Clear genre and tag, or load your own and pancake properly.");
+          return Promise.resolve();
+        }
         var draw = Promise.resolve(null);
         if (f.genreId !== null || f.tagId !== null) {
           // Genre/tag membership isn't in the loaded pool, so draw a live
-          // filtered batch from Steam and merge it in.
+          // filtered batch from Steam and merge it in. Pancake mode draws
+          // from the whole library (no category), flat games included.
           say("Asking Steam for games matching those filters, villain…");
-          var cats = f.vrMode === "vr_only" ? [CAT_VR_ONLY] : [CAT_VR_ONLY, CAT_VR_SUPPORTED];
+          var cats = f.vrMode === "vr_only" ? [CAT_VR_ONLY]
+            : f.vrMode === "pancake" ? [null]
+            : [CAT_VR_ONLY, CAT_VR_SUPPORTED];
           var drawn = new Set();
           draw = cats.reduce(function (chain, cat) {
             return chain.then(function () {
-              var params = { category: String(cat) };
+              var params = cat === null ? {} : { category: String(cat) };
               if (f.genreId !== null) params.genre = String(f.genreId);
               if (f.tagId !== null) params.tag = String(f.tagId);
               return fetchBatch(params).then(function (rows) {
@@ -1433,7 +1556,9 @@
           var candidates = poolCandidates(f);
           if (drawn) candidates = candidates.filter(function (g) { return drawn.has(g.appid); });
           if (candidates.length === 0) {
-            showError("No games pass those filters. Loosen a filter — or if your library is huge, hit “Find more of my games” first.");
+            showError(state.isDemo && f.vrMode === "pancake"
+              ? "No games pass those filters in this VR-only demo snapshot. Loosen a filter, or load your own library to unlock pancake flat games."
+              : "No games pass those filters. Loosen a filter — or if your library is huge, hit “Find more of my games” first.");
             say("Hmm, the wheel jammed, villain. Check those filters.");
             return;
           }
@@ -1520,7 +1645,7 @@
         if (q.length < 2 || state.pool.size === 0) { box.innerHTML = ""; return; }
         var results = [];
         state.pool.forEach(function (g) {
-          if ((g.vrOnly || g.vrSupported) && g.name.toLowerCase().indexOf(q) !== -1) results.push(g);
+          if (g.name.toLowerCase().indexOf(q) !== -1) results.push(g);
         });
         results.sort(function (a, b) { return a.name.localeCompare(b.name); });
         results = results.slice(0, 20);
@@ -1531,7 +1656,7 @@
         box.innerHTML = '<ul class="rows" style="margin-top:.6rem">' + results.map(function (g) {
           var banned = state.bans.some(function (b) { return b.appid === g.appid; });
           return '<li><span style="min-width:0"><span class="rname">' + esc(g.name) + '</span>' +
-            '<span class="rmeta">' + (g.vrOnly ? "VR only" : "VR supported") + "</span></span>" +
+            '<span class="rmeta">' + (g.vrOnly ? "VR only" : g.vrSupported ? "VR supported" : "Flat (pancake)") + "</span></span>" +
             (banned
               ? '<span class="pill pill-banned">Banned</span>'
               : '<button class="btn btn-dark" type="button" data-ban="' + g.appid + '" aria-label="Ban ' + esc(g.name) + '" style="padding:.35rem .8rem">Ban it</button>') +
@@ -1550,7 +1675,7 @@
             "</p><p>" +
             (loaded
               ? "Set your filters to rule things out, then hit SPIN. Chat can viewer-veto a result with channel points; bans stick around between visits."
-              : "Load your VR library from Steam with your vanity name above, then give the wheel a spin.") +
+              : "Load your library from Steam with your vanity name above — VR, or Pancake mode for flat games too — then give the wheel a spin.") +
             "</p></div>";
           $("drawn-from").textContent = state.spinning && state.poolSize
             ? "Drawn from " + state.poolSize + (state.poolSize === 1 ? " game" : " games") + " passing your filters."
@@ -1559,7 +1684,7 @@
         }
         $("drawn-from").textContent = "Drawn from " + state.poolSize + (state.poolSize === 1 ? " game" : " games") + " passing your filters.";
         var year = w.releaseDate ? w.releaseDate.slice(0, 4) : null;
-        var chips = "<li>" + (w.vrOnly ? "VR only" : "VR supported") + "</li>" +
+        var chips = "<li>" + (w.vrOnly ? "VR only" : w.vrSupported ? "VR supported" : "Pancake (flat)") + "</li>" +
           (year ? "<li>" + esc(year) + "</li>" : "") +
           "<li>" + (w.free ? "Free to play" : "Paid game") + "</li>" +
           (w.price && !w.free ? '<li class="hot">' + esc(w.price) + "</li>" : "");
@@ -1699,7 +1824,9 @@
           spin();
         } else if (action === "play" && w && !state.vetoing) {
           recordPick(w, "played");
-          say("Excellent. Headset on, villain — I'll keep chat entertained.");
+          say(w.vrOnly || w.vrSupported
+            ? "Excellent. Headset on, villain — I'll keep chat entertained."
+            : "Excellent. Headset off, villain — flat-screen time. I'll keep chat entertained.");
         }
       });
       $("veto-banner-slot").addEventListener("click", function (e) {
@@ -1728,13 +1855,13 @@
           return;
         }
         $("vanity").value = parsed.name;
-        loadLibrary(parsed.name, false);
+        loadLibrary(parsed.name, "load");
       });
       $("try-doctor").addEventListener("click", function () {
         loadDoctorSnapshot(false);
       });
       $("vanity").addEventListener("input", updateImportLinks);
-      ["import-link-only", "import-link-sup"].forEach(function (id) {
+      ["import-link-only", "import-link-sup", "import-link-all"].forEach(function (id) {
         $(id).addEventListener("click", function (e) {
           var parsed = parseVanity($("vanity").value);
           if (parsed.error) {
@@ -1748,13 +1875,14 @@
       });
       $("import-only-btn").addEventListener("click", function () { importGames("only"); });
       $("import-sup-btn").addEventListener("click", function () { importGames("sup"); });
+      $("import-all-btn").addEventListener("click", function () { importGames("all"); });
       $("import-file").addEventListener("change", function () {
         var file = $("import-file").files && $("import-file").files[0];
         if (!file) return;
         var reader = new FileReader();
         reader.onload = function () {
           $("import-text").value = String(reader.result || "");
-          importStatus("File loaded. Now tap “Add as VR-only games” or “Add as VR-supported games”, matching the list you saved.");
+          importStatus("File loaded. Now tap the Add button matching the list you saved — VR-only, VR-supported, or whole library (pancake).");
         };
         reader.onerror = function () {
           importStatus("That file couldn't be read here. Copy-and-paste the list instead.");
@@ -1762,10 +1890,10 @@
         reader.readAsText(file);
       });
       $("refresh-btn").addEventListener("click", function () {
-        if (state.username) loadLibrary(state.username, false);
+        if (state.username) loadLibrary(state.username, "load");
       });
       $("more-btn").addEventListener("click", function () {
-        if (state.username) loadLibrary(state.username, true);
+        if (state.username) loadLibrary(state.username, "more");
       });
       $("spin-btn").addEventListener("click", function () { primeAudio(); spin(); });
       // Unlock on the first tap anywhere (loading a library, scrolling to
@@ -1791,13 +1919,37 @@
         }
       });
 
-      function setVrMode(mode) {
+      var MODE_KEY = "villain-vr-wheel:mode";
+      function setLibraryMode(mode, opts) {
+        opts = opts || {};
         $("vr-only-btn").setAttribute("aria-pressed", mode === "vr_only" ? "true" : "false");
         $("vr-any-btn").setAttribute("aria-pressed", mode === "vr_any" ? "true" : "false");
-        updatePoolCount();
+        $("pancake-btn").setAttribute("aria-pressed", mode === "pancake" ? "true" : "false");
+        if (!opts.silent) {
+          try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* session-only */ }
+        }
+        if (!state.loading) $("load-btn").textContent = loadBtnLabel();
+        updateLibraryUI();
+        renderBanSearch();
+        if (opts.silent || mode !== "pancake") return;
+        var loaded = !!state.username && state.pool.size > 0;
+        if (state.loading) {
+          say("Pancake mode on, villain — flat games join the hat as soon as this load lands.");
+        } else if (loaded && state.isDemo) {
+          say("Pancake mode on — but plainly, villain: this Dr Oculus demo snapshot is VR games only, so there are no flat games in this hat. Load your own library above and Pancake mode unlocks your flat games too.");
+        } else if (loaded && !state.pancakeSampled && state.directLoaded) {
+          loadLibrary(state.username, "pancake");
+        } else if (loaded && !state.pancakeSampled) {
+          say("Pancake mode on. This hat only holds the games you imported — import your whole-library list above (or load directly) to add your flat games.");
+        } else if (loaded) {
+          say("Pancake mode! Headset off — your flat games are in the hat with the VR ones. No take-backs.");
+        } else {
+          say("Pancake mode! Load your library above and your flat games go in the hat too — headset optional, chaos guaranteed.");
+        }
       }
-      $("vr-only-btn").addEventListener("click", function () { setVrMode("vr_only"); });
-      $("vr-any-btn").addEventListener("click", function () { setVrMode("vr_any"); });
+      $("vr-only-btn").addEventListener("click", function () { setLibraryMode("vr_only"); });
+      $("vr-any-btn").addEventListener("click", function () { setLibraryMode("vr_any"); });
+      $("pancake-btn").addEventListener("click", function () { setLibraryMode("pancake"); });
       ["genre", "tag", "price", "from-year", "never-picked", "skip-recent"].forEach(function (id) {
         $(id).addEventListener("change", updatePoolCount);
       });
@@ -1854,11 +2006,16 @@
       renderBans();
       updateLibraryUI();
       updateSpinEnabled();
+      var storedMode = null;
+      try { storedMode = localStorage.getItem(MODE_KEY); } catch (e) { /* ignore */ }
+      if (storedMode === "vr_any" || storedMode === "pancake") {
+        setLibraryMode(storedMode, { silent: true });
+      }
       var lastUser = null;
       try { lastUser = localStorage.getItem("villain-vr-wheel:last-user"); } catch (e) { /* ignore */ }
       if (lastUser && /^[A-Za-z0-9_-]{2,64}$/.test(lastUser)) {
         $("vanity").value = lastUser;
-        loadLibrary(lastUser, false);
+        loadLibrary(lastUser, "load");
       }
     </script>
   </body>

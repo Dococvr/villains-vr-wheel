@@ -32,6 +32,7 @@ The wheel can only see your games if Steam lets it. If loading fails, this is al
 ## Things you can do on the wheel
 
 - **Filters** — rule games out before you spin: VR-only or VR-supported, genre, tag, free or paid, release era, never picked before, or skip games picked recently.
+- **🥞 Pancake mode** — headset off: include flat (non-VR) games too, so the wheel draws from your whole Steam library. Switch it on in the Library options before loading, or after — it tops the hat up with flat games automatically.
 - **Ban list** — ban any game you never want to see again. Search your library to ban games in advance.
 - **Reshuffle** — don't like the 8 games on the wheel? Draw a fresh batch.
 - **Viewer veto** — streaming? Viewers can veto the winning game (see below).
