@@ -642,6 +642,8 @@
       var soundOn = true;
       try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) { /* session-only */ }
       var audioCtx = null, masterGain = null, noiseBuffer = null, spinSound = null;
+      var audioUnlocked = false;
+      var MASTER_LEVEL = 0.62;
 
       function ensureAudio() {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -653,19 +655,41 @@
           comp.attack.value = 0.004; comp.release.value = 0.24;
           comp.connect(audioCtx.destination);
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = soundOn ? 0.5 : 0;
+          masterGain.gain.value = soundOn ? MASTER_LEVEL : 0;
           masterGain.connect(comp);
           noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
           var data = noiseBuffer.getChannelData(0);
           for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         }
-        if (audioCtx.state === "suspended") {
+        unlockAudio();
+        return audioCtx;
+      }
+      // iPhone Safari/WebKit will happily leave a context "suspended" (or
+      // "interrupted" after a call/notification) if it is merely created and
+      // resumed: a node has to actually start inside the tap for the unlock
+      // to stick. Play a one-sample silent buffer on first use and whenever
+      // the context is not running, and ask for a media ("playback") audio
+      // session where supported so the ring/silent switch does not mute it.
+      function unlockAudio() {
+        if (!audioCtx) return;
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) { /* older WebKit: no audio session API */ }
+        if (!audioUnlocked || audioCtx.state !== "running") {
+          try {
+            var silent = audioCtx.createBufferSource();
+            silent.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+            silent.connect(audioCtx.destination);
+            silent.start(0);
+            audioUnlocked = true;
+          } catch (e) { /* resume below may still work */ }
+        }
+        if (audioCtx.state !== "running" && audioCtx.state !== "closed") {
           var p = audioCtx.resume();
           if (p && p.catch) p.catch(function () { /* stays silent until a tap allows it */ });
         }
-        return audioCtx;
       }
-      // Create/resume the context inside the click that starts a spin, so the
+      // Create/unlock the context inside the tap that starts a spin, so the
       // sound is allowed by the time the wheel actually moves.
       function primeAudio() { if (soundOn) ensureAudio(); }
       function setMaster(level) {
@@ -720,8 +744,8 @@
         o.start(when); o.stop(when + 0.14);
         var src = audioCtx.createBufferSource(), bp = audioCtx.createBiquadFilter(), ng = audioCtx.createGain();
         src.buffer = noiseBuffer;
-        bp.type = "bandpass"; bp.frequency.value = 700 + pitch * 2; bp.Q.value = 1;
-        envelope(ng, when, strength * 0.55, 0.003, when + 0.045);
+        bp.type = "bandpass"; bp.frequency.value = 900 + pitch * 2.2; bp.Q.value = 0.9;
+        envelope(ng, when, strength * 0.75, 0.003, when + 0.055);
         src.connect(bp); bp.connect(ng); ng.connect(dest);
         src.start(when, Math.random()); src.stop(when + 0.07);
       }
@@ -745,13 +769,16 @@
         // Low detuned drone with a semitone clash, slowly opening up.
         var droneFilter = audioCtx.createBiquadFilter();
         droneFilter.type = "lowpass"; droneFilter.Q.value = 0.7;
-        droneFilter.frequency.setValueAtTime(170, now);
-        droneFilter.frequency.exponentialRampToValueAtTime(720, now + dur);
+        droneFilter.frequency.setValueAtTime(300, now);
+        droneFilter.frequency.exponentialRampToValueAtTime(1050, now + dur);
         droneFilter.connect(bus);
         addTone(session, "sawtooth", 55, 55, now, dur, 0.055, 0.085, droneFilter);
         addTone(session, "sawtooth", 55.35, 55.35, now, dur, 0.045, 0.07, droneFilter);
         addTone(session, "sawtooth", 58.27, 58.27, now, dur, 0.028, 0.045, droneFilter);
-        addTone(session, "triangle", 110, 110, now, dur, 0.025, 0.04, droneFilter);
+        addTone(session, "triangle", 110, 110, now, dur, 0.035, 0.055, droneFilter);
+        // Octave presence so the drone survives a small phone speaker,
+        // which reproduces almost none of the 55 Hz fundamental.
+        addTone(session, "triangle", 220, 220, now, dur, 0.012, 0.02, droneFilter);
         // Riser an octave up through the spin, with a quiet tritone shimmer.
         addTone(session, "triangle", 73.42, 146.83, now, dur, 0.012, 0.05, droneFilter);
         addTone(session, "triangle", 73.9, 147.8, now, dur, 0.01, 0.04, droneFilter);
@@ -760,10 +787,10 @@
         var wind = audioCtx.createBufferSource(), windFilter = audioCtx.createBiquadFilter(), windGain = audioCtx.createGain();
         wind.buffer = noiseBuffer; wind.loop = true;
         windFilter.type = "bandpass"; windFilter.Q.value = 0.8;
-        windFilter.frequency.setValueAtTime(380, now);
-        windFilter.frequency.exponentialRampToValueAtTime(950, now + dur);
-        windGain.gain.setValueAtTime(0.008, now);
-        windGain.gain.linearRampToValueAtTime(0.026, now + dur);
+        windFilter.frequency.setValueAtTime(450, now);
+        windFilter.frequency.exponentialRampToValueAtTime(1200, now + dur);
+        windGain.gain.setValueAtTime(0.013, now);
+        windGain.gain.linearRampToValueAtTime(0.038, now + dur);
         wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(bus);
         wind.start(now); wind.stop(now + dur + 0.15);
         session.sources.push(wind);
@@ -773,13 +800,13 @@
           var t = 0.04, interval = 0.075, guard = 0;
           while (t < dur - 0.18 && guard++ < 90) {
             var progress = t / dur;
-            scheduleTick(bus, now + t, 0.05 + 0.16 * progress, 230 - 120 * progress);
+            scheduleTick(bus, now + t, 0.085 + 0.19 * progress, 330 - 150 * progress);
             t += interval;
             interval *= 1.08;
           }
         } else {
           [0.02, 0.16, 0.32].forEach(function (t) {
-            if (t < dur) scheduleTick(bus, now + t, 0.14, 170);
+            if (t < dur) scheduleTick(bus, now + t, 0.18, 240);
           });
         }
         session.cleanup = setTimeout(function () {
@@ -801,16 +828,24 @@
         envelope(boomGain, now, vetoed ? 0.34 : 0.46, 0.012, now + 1.05);
         boom.connect(boomGain); boomGain.connect(bus);
         boom.start(now); boom.stop(now + 1.15);
+        // Octave harmonic of the boom — the part a phone speaker can play.
+        var boomHarm = audioCtx.createOscillator(), boomHarmGain = audioCtx.createGain();
+        boomHarm.type = "triangle";
+        boomHarm.frequency.setValueAtTime(vetoed ? 116 : 130.81, now);
+        boomHarm.frequency.exponentialRampToValueAtTime(60, now + 0.9);
+        envelope(boomHarmGain, now, vetoed ? 0.12 : 0.16, 0.012, now + 0.95);
+        boomHarm.connect(boomHarmGain); boomHarmGain.connect(bus);
+        boomHarm.start(now); boomHarm.stop(now + 1.05);
         // Low noise thud.
         var src = audioCtx.createBufferSource(), lp = audioCtx.createBiquadFilter(), ng = audioCtx.createGain();
         src.buffer = noiseBuffer;
-        lp.type = "lowpass"; lp.frequency.value = 240;
+        lp.type = "lowpass"; lp.frequency.value = 650;
         envelope(ng, now, 0.2, 0.008, now + 0.5);
         src.connect(lp); lp.connect(ng); ng.connect(bus);
         src.start(now, Math.random()); src.stop(now + 0.6);
         // Minor chord sting — darker and lower when vetoed.
         var chordFilter = audioCtx.createBiquadFilter();
-        chordFilter.type = "lowpass"; chordFilter.frequency.value = vetoed ? 650 : 900;
+        chordFilter.type = "lowpass"; chordFilter.frequency.value = vetoed ? 1000 : 1400;
         chordFilter.connect(bus);
         var chord = vetoed ? [98, 116.54, 146.83] : [110, 130.81, 164.81, 220];
         chord.forEach(function (freq, i) {
@@ -818,7 +853,7 @@
           var o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = "sawtooth";
           o.frequency.value = freq;
-          envelope(g, start, 0.035, 0.02, start + (vetoed ? 1.1 : 1.3));
+          envelope(g, start, 0.052, 0.02, start + (vetoed ? 1.1 : 1.3));
           o.connect(g); g.connect(chordFilter);
           o.start(start); o.stop(start + 1.45);
         });
@@ -827,7 +862,7 @@
           fall.type = "triangle";
           fall.frequency.setValueAtTime(196, now);
           fall.frequency.exponentialRampToValueAtTime(98, now + 0.7);
-          envelope(fallGain, now, 0.05, 0.02, now + 0.85);
+          envelope(fallGain, now, 0.07, 0.02, now + 0.85);
           fall.connect(fallGain); fallGain.connect(bus);
           fall.start(now); fall.stop(now + 0.95);
         }
@@ -836,11 +871,11 @@
       function playSoundPreview() {
         if (!ensureAudio()) return;
         var now = audioCtx.currentTime + 0.02;
-        scheduleTick(masterGain, now, 0.16, 165);
+        scheduleTick(masterGain, now, 0.2, 260);
         var o = audioCtx.createOscillator(), g = audioCtx.createGain(), lp = audioCtx.createBiquadFilter();
-        o.type = "sawtooth"; o.frequency.value = 55;
-        lp.type = "lowpass"; lp.frequency.value = 300;
-        envelope(g, now, 0.09, 0.03, now + 0.45);
+        o.type = "sawtooth"; o.frequency.value = 110;
+        lp.type = "lowpass"; lp.frequency.value = 750;
+        envelope(g, now, 0.11, 0.03, now + 0.45);
         o.connect(lp); lp.connect(g); g.connect(masterGain);
         o.start(now); o.stop(now + 0.55);
       }
@@ -1733,13 +1768,18 @@
         if (state.username) loadLibrary(state.username, true);
       });
       $("spin-btn").addEventListener("click", function () { primeAudio(); spin(); });
+      // Unlock on the first tap anywhere (loading a library, scrolling to
+      // the wheel), so iOS has already allowed audio before SPIN is hit —
+      // and re-unlock if the context was interrupted since.
+      document.addEventListener("touchend", primeAudio, { passive: true });
+      document.addEventListener("click", primeAudio);
       $("sound-toggle").addEventListener("click", function () {
         soundOn = !soundOn;
         try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) { /* session-only */ }
         updateSoundToggle();
         if (soundOn) {
           ensureAudio();
-          setMaster(0.5);
+          setMaster(MASTER_LEVEL);
           if (state.spinning) {
             var remaining = state.spinEndsAt - Date.now();
             if (remaining > 350 && !spinSound) startSpinSound(remaining - 70);
